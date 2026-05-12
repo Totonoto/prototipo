@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Confirmar Reporte</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .card {
+            border: 1px solid #ccc;
+            padding: 15px;
+            border-radius: 10px;
+            max-width: 400px;
+            margin: auto;
+        }
+
+        img {
+            width: 100%;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        .btn-enviar {
+            background: #2980b9;
+            color: white;
+            width: 100%;
+            padding: 10px;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h3>Resumen del Reporte</h3>
+        <img id="vistaPrevia" src="" alt="Foto del bache">
+        <p><strong>Fecha:</strong> <span id="txtFecha"></span></p>
+        <p><strong>Ubicación:</strong> <span id="txtCoords"></span></p>
+        <button class="btn-enviar" onclick="subirAMySQL()">Subir Reporte</button>
+    </div>
+
+    <script>
+        // 1. Mostrar lo que guardamos antes
+        const datos = JSON.parse(localStorage.getItem('datosDelBache'));
+        const fotoBase64 = localStorage.getItem('fotoBache');
+
+        document.getElementById('vistaPrevia').src = fotoBase64;
+        document.getElementById('txtFecha').innerText = datos.fecha;
+        document.getElementById('txtCoords').innerText = `${datos.latitud}, ${datos.longitud}`;
+
+        // 2. Función para conectar con el servidor de Node.js
+        async function subirAMySQL() {
+            try {
+                // Convertimos la imagen de texto a un archivo real
+                const res = await fetch(fotoBase64);
+                const blob = await res.blob();
+
+                const paquete = new FormData();
+                paquete.append('foto', blob, 'bache.jpg');
+                paquete.append('fecha', datos.fecha);
+                paquete.append('latitud', datos.latitud);
+                paquete.append('longitud', datos.longitud);
+
+                // IMPORTANTE: Aquí va la IP del servidor de tu compañero
+                const respuesta = await fetch("http://192.168.3.5:3000/api/subir-bache", {
+                    method: 'POST',
+                    body: paquete
+                });
+
+                if (respuesta.ok) {
+                    alert("¡Reporte guardado en MySQL con éxito!");
+                    localStorage.clear(); // Limpiamos para el siguiente reporte
+                    window.location.href = 'index.html';
+                } else {
+                    alert("Error en el servidor.");
+                }
+            } catch (err) {
+                console.error(err);
+                alert("No se pudo conectar con el servidor.");
+            }
+        }
+        /**
+ * ARCHIVO: datos.js
+ * FUNCIÓN: Recuperar datos del localStorage y enviarlos al servidor Node.js/MySQL
+ */
+
+        // 1. Al cargar la página, mostramos los datos que traemos "en la mochila"
+        document.addEventListener("DOMContentLoaded", () => {
+            const datos = JSON.parse(localStorage.getItem('datosDelBache'));
+            const fotoBase64 = localStorage.getItem('fotoBache');
+
+            if (datos && fotoBase64) {
+                document.getElementById('vistaPrevia').src = fotoBase64;
+                document.getElementById('txtFecha').innerText = datos.fecha;
+                document.getElementById('txtCoords').innerText = `${datos.latitud}, ${datos.longitud}`;
+            } else {
+                alert("No hay datos para mostrar. Regresa al inicio.");
+                window.location.href = 'index.html';
+            }
+        });
+
+        /**
+         * Función principal para conectar con el Backend
+         */
+        async function subirAMySQL() {
+            const btn = document.querySelector(".btn-enviar");
+            const datos = JSON.parse(localStorage.getItem('datosDelBache'));
+            const fotoBase64 = localStorage.getItem('fotoBache');
+
+            // Cambiamos el estado del botón para que el usuario no de click mil veces
+            btn.innerText = "Subiendo...";
+            btn.disabled = true;
+
+            try {
+                // A. CONVERSIÓN DE IMAGEN: De texto (Base64) a archivo real (Blob)
+                // Esto asegura que MySQL y el servidor reciban un archivo JPG/PNG válido
+                const respuestaImagen = await fetch(fotoBase64);
+                const blobImagen = await respuestaImagen.blob();
+
+                // B. EMPAQUETADO: Creamos el FormData (el sobre para el servidor)
+                const paquete = new FormData();
+                paquete.append('foto', blobImagen, 'bache_reporte.jpg');
+                paquete.append('fecha', datos.fecha);
+                paquete.append('latitud', datos.latitud);
+                paquete.append('longitud', datos.longitud);
+
+                // C. ENVÍO: Petición a la IP del servidor de tu compañero
+                // Nota: Asegúrate de que la IP 192.168.3.5 sea la correcta en tu red del ITO
+                const servidorURL = "http://192.168.3.5:3000/api/subir-bache";
+
+                const respuesta = await fetch(servidorURL, {
+                    method: 'POST',
+                    body: paquete
+                });
+
+                if (respuesta.ok) {
+                    alert("¡Reporte guardado exitosamente en la base de datos!");
+
+                    // Limpiamos el localStorage para que no se dupliquen datos en el siguiente reporte
+                    localStorage.clear();
+
+                    // Regresamos al inicio
+                    window.location.href = 'index.html';
+                } else {
+                    throw new Error("Error en la respuesta del servidor");
+                }
+            } catch (error) {
+                console.error("Error en la conexión:", error);
+                alert("Hubo un error al conectar con el servidor. Revisa que el servidor de Node.js esté encendido.");
+                btn.innerText = "Subir Reporte";
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+
+</html>

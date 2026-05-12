@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="linux.css">
+    <title>Tapa un hoyo</title>
+</head>
+
+<body>
+
+    <label class="boton-camara">
+        <p class="texto">TOMAR FOTO</p>
+        <input type="file" accept="image/*" capture="camera" onchange="guardarFotoYPasar(this)">
+
+        <script>
+            function guardarFotoYPasar(input) {
+                if (input.files && input.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        // Guardamos la imagen en el almacenamiento local (localStorage)
+                        localStorage.setItem('fotoBache', e.target.result);
+                        // Redirigimos a la página de los dos botones
+                        window.location.href = 'hola.html';
+                    };
+                    reader.readAsDataURL(input.files[0]);
+                }
+            }
+        </script>
+    </label>
+
+</body>
+
+</html>

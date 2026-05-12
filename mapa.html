@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Seleccionar Ubicación - BacheLocator</title>
+    <!-- Estilos del Mapa -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <style>
+        #contenedor-mapa {
+            height: 400px;
+            width: 100%;
+            border-radius: 15px;
+        }
+
+        body {
+            font-family: sans-serif;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .btn-confirmar {
+            background: #27ae60;
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 5px;
+            margin-top: 15px;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>Ubicación no encontrada</h2>
+    <p>Por favor, toca en el mapa el lugar exacto donde está el bache.</p>
+
+    <div id="contenedor-mapa"></div>
+    <button id="btnConfirmar" class="btn-confirmar">Confirmar Ubicación</button>
+
+    <!-- Scripts del Mapa -->
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script>
+        // 1. Centramos el mapa en Oaxaca (puedes ajustar las coordenadas)
+        const map = L.map('contenedor-mapa').setView([17.0772, -96.7161], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+        let marcador;
+        let coordsSeleccionadas = null;
+
+        // 2. Al hacer click en el mapa
+        map.on('click', function (e) {
+            if (marcador) map.removeLayer(marcador);
+            marcador = L.marker(e.latlng).addTo(map);
+            coordsSeleccionadas = e.latlng;
+            document.getElementById('btnConfirmar').style.display = 'inline-block';
+        });
+
+        // 3. Al confirmar, actualizamos el localStorage
+        document.getElementById('btnConfirmar').onclick = function () {
+            let datos = JSON.parse(localStorage.getItem('datosDelBache'));
+            datos.latitud = coordsSeleccionadas.lat;
+            datos.longitud = coordsSeleccionadas.lng;
+
+            localStorage.setItem('datosDelBache', JSON.stringify(datos));
+            window.location.href = 'Datos.html';
+        };
+        map.on('click', function (e) {
+            const lat = e.latlng.lat;
+            const lon = e.latlng.lng;
+            let datos = JSON.parse(localStorage.getItem('datosDelBache'));
+            datos.latitud = lat;
+            datos.longitud = lon;
+            localStorage.setItem('datosDelBache', JSON.stringify(datos));
+            window.location.href = 'Datos.html';
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reporte Oficial</title>
+    <link rel="stylesheet" href="wbds.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+</head>
+<body>
+
+<div class="card">
+
+    <!-- FOTO (igual que el original) -->
+    <div class="foto-container">
+        <img id="vistaPrevia" src="">
+    </div>
+
+    <!-- MAPA EN TIEMPO REAL (nuevo, justo debajo de la foto) -->
+    <div class="mapa-container">
+        <span class="mapa-label" id="mapaLabel">📡 Obteniendo ubicación...</span>
+
+        <!-- Spinner visible mientras se pide permiso -->
+        <div class="mapa-cargando" id="mapaCargando">
+            <div class="spinner"></div>
+            <span>Solicitando ubicación...</span>
+        </div>
+
+        <div id="mapa"></div>
+    </div>
+
+    <!-- DATOS (igual que el original, el span #loc sigue funcionando igual) -->
+    <div class="info-tecnica">
+        <div class="dato">
+            <strong>📍 UBICACIÓN</strong>
+            <span id="loc">Detectando...</span>
+        </div>
+        <div class="dato">
+            <strong>📅 FECHA</strong>
+            <span id="fecha"></span>
+        </div>
+    </div>
+
+    <!-- Menú Desplegable (sin cambios) -->
+    <input type="checkbox" id="toggle-menu">
+    <label for="toggle-menu" class="btn-clasificar">¿QUIERES CLASIFICARLO? (OPCIONAL) ▾</label>
+
+    <div class="opciones-container">
+        <input type="radio" name="categoria" id="chico" value="Chico">
+        <label for="chico" class="label-opcion">Bache Chico</label>
+
+        <input type="radio" name="categoria" id="mediano" value="Mediano">
+        <label for="mediano" class="label-opcion">Bache Mediano</label>
+
+        <input type="radio" name="categoria" id="grande" value="Grande">
+        <label for="grande" class="label-opcion">Bache Grande</label>
+    </div>
+
+    <button class="btn-aceptar" onclick="enviarABaseDeDatos()"> ACEPTAR </button>
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+    // ── 1. FOTO ──
+    const foto = localStorage.getItem('fotoBache');
+    if (foto) document.getElementById('vistaPrevia').src = foto;
+
+    // ── 2. INICIALIZAR MAPA centrado en Oaxaca por defecto ──
+    const map = L.map('mapa', { zoomControl: true }).setView([17.0772, -96.7161], 13);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    let marcador = null;
+
+    // ── 3. PEDIR UBICACIÓN EN TIEMPO REAL ──
+    if (navigator.geolocation) {
+        navigator.geolocation.watchPosition(
+
+            // ✅ PERMISO CONCEDIDO: muestra mapa + pin + coordenadas
+            function(pos) {
+                const lat = pos.coords.latitude;
+                const lon = pos.coords.longitude;
+
+                // Ocultar spinner
+                document.getElementById('mapaCargando').style.display = 'none';
+
+                // Etiqueta del mapa
+                document.getElementById('mapaLabel').textContent = '📍 Ubicación en tiempo real';
+
+                // Coordenadas en el dato (igual que en el original)
+                document.getElementById('loc').innerText =
+                    `${lat.toFixed(7)}, ${lon.toFixed(7)}`;
+
+                // Centrar mapa y mover/crear marcador
+                map.setView([lat, lon], 17);
+
+                if (marcador) {
+                    marcador.setLatLng([lat, lon]);
+                } else {
+                    marcador = L.marker([lat, lon])
+                        .addTo(map)
+                        .bindPopup(
+                            `<b>Tu ubicación actual</b><br>
+                             Lat: ${lat.toFixed(7)}<br>
+                             Lon: ${lon.toFixed(7)}`
+                        )
+                        .openPopup();
+                }
+
+                // Guardar coords para el envío
+                const datos = JSON.parse(localStorage.getItem('datosDelBache') || '{}');
+                datos.latitud  = lat;
+                datos.longitud = lon;
+                localStorage.setItem('datosDelBache', JSON.stringify(datos));
+            },
+
+            // ❌ PERMISO DENEGADO: solo muestra el mapa, sin pin
+            function(err) {
+                document.getElementById('mapaCargando').style.display = 'none';
+                document.getElementById('mapaLabel').textContent = '🗺️ Mapa (sin ubicación)';
+                document.getElementById('loc').innerText = 'Permiso denegado';
+                console.warn('Geolocalización no disponible:', err.message);
+            },
+
+            { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+        );
+    } else {
+        // Navegador no soporta GPS
+        document.getElementById('mapaCargando').style.display = 'none';
+        document.getElementById('mapaLabel').textContent = '🗺️ Mapa (GPS no disponible)';
+        document.getElementById('loc').innerText = 'GPS no soportado';
+    }
+    
+    document.getElementById('fecha').innerText = new Date().toLocaleDateString('es-ES');
+
+    // ── 4. ENVIAR (igual que el original) ──
+    async function enviarABaseDeDatos() {
+        const seleccion = document.querySelector('input[name="categoria"]:checked');
+        const categoria = seleccion ? seleccion.value : "Sin Clasificar";
+        const ubicacion = document.getElementById('loc').innerText;
+
+        const reporte = {
+            imagen:    foto,
+            categoria: categoria,
+            ubicacion: ubicacion,
+            fecha:     new Date().toISOString()
+        };
+
+        console.log("Enviando reporte...", reporte);
+
+        try {
+            /*
+            const response = await fetch('tu_servidor.php o api', {
+                method: 'POST',
+                body: JSON.stringify(reporte)
+            });
+            */
+            alert("✅ ¡Gracias! Reporte guardado como: " + categoria);
+            window.location.href = "linux.html";
+        } catch (e) {
+            alert("Error de conexión");
+        }
+    }
+</script>
+
+</body>
+</html>

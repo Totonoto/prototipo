@@ -1,0 +1,51 @@
+/* Estilos aplicados al cuerpo de la página */
+body {
+  display: flex; /* Usa Flexbox para organizar los elementos */
+  justify-content: center; /* Centra horizontalmente el contenido */
+  align-items: center; /* Centra verticalmente el contenido */
+  height: 100vh; /* Hace que el body ocupe toda la altura de la ventana */
+  margin: 0; /* Elimina los márgenes por defecto del navegador */
+  background-color: #141acc; /* Color de fondo azul */
+}
+
+/* Estilo principal del botón de cámara */
+.boton-camara {
+  width: 600px; /* Ancho del botón */
+  height: 300px; /* Alto del botón */
+  background-color: #e74c3c; /* Color rojo del botón */
+  border-radius: 20px; /* Bordes redondeados */
+  cursor: pointer; /* Cambia el cursor a mano al pasar encima */
+  display: flex; /* Usa Flexbox dentro del botón */
+  justify-content: center; /* Centra horizontalmente el contenido interno */
+  align-items: center; /* Centra verticalmente el contenido interno */
+  transition: all 0.3s ease; /* Animación suave para cambios */
+  box-shadow: 0 10px 20px rgba(231, 76, 60, 0.4); /* Sombra roja difuminada */
+}
+
+/* Estilo del texto dentro del botón */
+.texto {
+  margin: 0; /* Elimina márgenes del texto */
+  font-family: 'Segoe UI', Arial, sans-serif; /* Fuente principal y alternativas */
+  font-size: 50px; /* Tamaño grande del texto */
+  font-weight: 900; /* Texto muy grueso/negrita */
+  color: #ffffff; /* Color blanco */
+  letter-spacing: 4px; /* Espaciado entre letras */
+  text-shadow: 2px 2px 0px #c0392b; /* Sombra del texto */
+}
+
+/* Efecto cuando el mouse pasa sobre el botón */
+.boton-camara:hover {
+  background-color: #2ecc71; /* Cambia el color a verde */
+  transform: translateY(-5px); /* Mueve el botón un poco hacia arriba */
+  box-shadow: 0 15px 25px rgba(46, 204, 113, 0.4); /* Cambia la sombra a verde */
+}
+
+/* Efecto cuando se hace clic en el botón */
+.boton-camara:active {
+  transform: scale(0.95); /* Reduce ligeramente el tamaño */
+}
+
+/* Oculta el input de tipo file */
+.boton-camara input[type="file"] {
+  display: none; /* El input no será visible */
+}
